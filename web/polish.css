@@ -1,0 +1,97 @@
+/* Readability and hierarchy pass. Loaded last, so removing its <link> restores the earlier layout and colours. */
+.icn{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.now .nic .icn{display:block;width:32px;height:32px;color:var(--c)}
+.bar .btn .icn{width:13px;height:13px;vertical-align:-2px;margin-right:5px}
+.now .nclock em{display:block;font:600 11px var(--f-display);color:var(--dim)}
+
+/* ---- 1. the activity meter leads the top row ---- */
+@media (min-width:901px){
+  .topdeck{height:172px}
+  #meterHost{flex:0 0 clamp(520px,58%,1000px)}
+  .meter:not(.m-stage) .m-live .m-nowfig dd{font-size:2.2em;line-height:1.1}
+}
+@media (min-width:901px) and (max-width:1900px){
+  #meterHost{flex-basis:clamp(430px,55%,760px)}
+  .meter:not(.m-stage):not(.collapsed){grid-template-columns:130px minmax(0,1fr) 15em;grid-template-areas:"head head head" "gauge scope live" "strip strip strip"}
+  .meter:not(.m-stage) .m-scope{display:flex;flex-direction:column}
+}
+@media (min-width:901px) and (max-width:1650px){.topdeck{height:148px}}
+@media (min-width:901px) and (max-width:1250px){
+  .topdeck{height:auto}
+  #meterHost{flex:none;height:150px}
+}
+
+/* ---- 2. easier reading: side-panel text at least 13px (small capital tags 12px), explanations on hover ---- */
+.rail .card h2,.rail .card h2 small{font-size:13px}
+.rail .empty,.usefoot,.usepace,.sumtail,.sumfacts,.receipt ul,.coach ul,.coach li code,.coach li button,.files,.cmds,.cmds li b,.diff,.conns,.conns .where,.conns small,.connsnote,.feed .card .d,.feed .card .r{font-size:13px}
+.sumtodo b,.sumdid b,.coach li b{font-size:12px}
+.rail .card h2 .means,.drawer h2 .means,.feed .card .t .means{display:none!important}
+/* An empty Coach or Connections card is one line; the full text is in its tooltip. */
+.rail.right .coach:has(li.empty),.rail.right .connections:has(li.empty){flex-direction:row;align-items:baseline;gap:10px}
+.rail.right .coach:has(li.empty)>ul,.rail.right .connections:has(li.empty)>ul{flex:1;min-width:0}
+.rail.right .coach li.empty,.rail.right .connections li.empty{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail.right .connections:has(li.empty) .connsnote:empty{display:none}
+
+/* ---- 3. calmer look: quiet background, glows only for what is active ---- */
+body{background:
+  radial-gradient(38% 46% at 12% 18%,rgba(170,24,70,.13),transparent 70%),
+  radial-gradient(34% 44% at 86% 12%,rgba(120,72,210,.18),transparent 70%),
+  radial-gradient(36% 44% at 74% 88%,rgba(205,140,35,.10),transparent 70%),
+  #0b0812 !important}
+.coach:has(li.empty){border-color:rgba(255,255,255,.13) !important}
+.card.summary{box-shadow:none !important}
+.term{box-shadow:0 18px 44px rgba(0,0,0,.5) !important}
+.now[data-c="dim"],.now[data-c="green"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.14) !important}
+
+/* Meter labels may use two lines; on a laptop the figures give width back to the waveform. */
+.meter:not(.m-stage) .m-live dt{white-space:normal;line-height:1.15}
+@media (min-width:901px) and (max-width:1650px){
+  .meter:not(.m-stage):not(.collapsed){grid-template-columns:120px minmax(0,1fr) 12em}
+}
+/* On a laptop the status banner must still be readable beside the meter. */
+@media (min-width:1251px) and (max-width:1650px){
+  #meterHost{flex-basis:400px}
+  .meter:not(.m-stage):not(.collapsed){grid-template-columns:105px minmax(0,1fr) 11.5em}
+  .topdeck>.now{grid-template-columns:auto minmax(0,1fr) 86px;column-gap:8px}
+  .topdeck>.now .nph{white-space:normal;line-height:1.2}
+  .topdeck>.now .nic .icn{width:24px;height:24px}
+}
+
+/* ---- the electrical system. One canvas for tiles and gaps: it never takes clicks. ---- */
+canvas.sparks{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
+#electricBtn b{color:var(--gold);margin-left:3px}
+#electricBtn:hover b{color:inherit}
+
+/* Flow Map currents. Directed pulses move a lit stretch along the wire; a held current marches while its step runs. */
+body[data-electric="subtle"] #mapCurrents{opacity:.6}
+body[data-electric="off"] #mapCurrents{display:none}
+
+/* Nodes: a darker core, a violet resting edge, and the icon takes the colour of the work. */
+/* The project's own tools are not activity, so they rest like the other nodes instead of glowing gold. */
+/* where it went */
+.where dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:6px 0;font-size:13px}
+.where dt{color:var(--dim)}
+.where dd{margin:0;text-align:right;font:600 13px var(--f-mono)}
+.where h3{margin:8px 0 2px;font:600 11px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.where ul{list-style:none;margin:0 0 8px;padding:0;font:400 12px var(--f-mono);color:var(--dim)}
+
+/* A page that lost its connection must look dead: dimmed, grey, still, with a banner that says what to do. */
+body.dropped > :not(.drop-banner){filter:grayscale(1) brightness(.55);pointer-events:none}
+body.dropped *,body.dropped *::before,body.dropped *::after{animation-play-state:paused !important}
+.drop-banner{position:fixed;z-index:2147483000;top:0;left:0;right:0;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:18px 24px;background:#7a1f2b;color:#fff;font:600 16px var(--f-display,system-ui);box-shadow:0 6px 30px #000a}
+.drop-banner[hidden]{display:none}
+.drop-banner .drop-what{font-weight:600}
+.drop-banner .drop-hint{font:400 13px var(--f-mono,monospace);opacity:.85}
+
+/* Note that an API key is set: shown once, can be hidden. */
+.key-note{position:fixed;left:50%;top:46px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;max-width:min(880px,92vw);padding:7px 12px;border:1px solid #c9a227;border-radius:8px;background:#2a2108;color:#f3dc8a;font-size:13px}
+.key-note .key-x{background:none;border:0;color:inherit;font-size:16px;cursor:pointer}
+
+/* the one-time star card: bottom right, out of the terminal's way */
+.star-card{position:fixed;right:18px;bottom:18px;z-index:60;width:280px;padding:14px 16px;border:1px solid #d9a93a;border-radius:10px;background:#1b1426f2;color:#efe6f5;box-shadow:0 10px 30px #0008}
+.star-card b{font-size:15px}
+.star-card p{margin:4px 0 12px;font-size:13px;color:#c9bcd8}
+.star-btns{display:flex;gap:8px}
+.star-go{padding:6px 12px;border-radius:7px;background:#d9a93a;color:#1a1206;font-weight:600;font-size:13px;text-decoration:none}
+.star-no{padding:6px 12px;border-radius:7px;border:1px solid #ffffff30;background:none;color:#c9bcd8;font-size:13px;cursor:pointer}
+.star-go:focus-visible,.star-no:focus-visible{outline:2px solid #fff;outline-offset:2px}

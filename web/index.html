@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-brand-title="">Dashboard</title>
+<link rel="stylesheet" href="/vendor/xterm.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/meter.css">
+<link rel="stylesheet" href="/mind.css">
+<link rel="stylesheet" href="/glass.css">
+<link rel="stylesheet" href="/polish.css">
+<link rel="stylesheet" href="/warn.css">
+<link rel="stylesheet" href="/bubbles.css">
+<link rel="stylesheet" href="/mcp.css">
+</head>
+<body>
+<div id="starCard" class="star-card" role="status" hidden>
+  <b>Enjoying Pulse?</b>
+  <p>A star on GitHub helps other people find it.</p>
+  <div class="star-btns"><a class="star-go" target="_blank" rel="noopener noreferrer">Star on GitHub</a><button class="star-no" type="button">No thanks</button></div>
+</div>
+<div id="keyNote" class="key-note" role="status" hidden><span class="key-what"></span><button class="key-x" aria-label="Hide this note">×</button></div>
+<div id="dropBanner" class="drop-banner" role="alert" hidden>
+  <b>⚠ Connection lost</b>
+  <span class="drop-what"></span>
+  <span class="drop-hint">Claude keeps running in the background. This page reconnects by itself. If it does not, close this window and open <span data-brand>the dashboard</span> again.</span>
+</div>
+<header class="bar">
+  <span class="logo" data-brand>Pulse</span>
+  <span class="pill" id="conn" data-state="off">starting…</span>
+  <span class="sp"></span>
+  <button class="pill btn" id="alertBtn" aria-pressed="true" title="A chime, a glowing border and a Windows notification when Claude finishes or needs you">Alerts on</button>
+  <button class="pill btn" id="electricBtn" title="Electrical effects: click to switch between Off, Subtle, Normal and Intense">Electricity: <b>Normal</b></button>
+  <button class="pill btn mcp-btn" id="mcpBtn" aria-expanded="false" aria-controls="mcpWin" title="MCP servers of the tab you are looking at, as that session reports them"><i class="lamp" data-l="gray"></i>MCP <b id="mcpCount">0/0</b></button>
+  <button class="pill btn" id="allBtn" aria-pressed="false" title="Also show Claude Code sessions running in other windows">All sessions</button>
+  <button class="pill btn" id="focusBtn" aria-pressed="false">Focus mode</button>
+  <span class="hint">F9 also toggles</span>
+</header>
+
+<section class="mcp-win" id="mcpWin" role="dialog" aria-labelledby="mcpTitle" hidden>
+  <header class="mcp-head" id="mcpHead">
+    <h2 id="mcpTitle">MCP servers <small id="mcpTab"></small></h2>
+    <button class="mcp-ic" id="mcpRefresh" title="Read the config files again and redraw. Starts nothing.">Refresh</button>
+    <button class="mcp-ic" id="mcpCollapse" aria-expanded="true" title="Collapse">–</button>
+    <button class="mcp-ic" id="mcpClose" title="Close (Esc)" aria-label="Close">×</button>
+  </header>
+  <div class="mcp-body" id="mcpBody">
+    <div class="mcp-tools">
+      <input type="search" id="mcpSearch" placeholder="Search servers" aria-label="Search servers" autocomplete="off">
+      <select id="mcpFilter" aria-label="Show">
+        <option value="all">All</option><option value="ok">Connected</option><option value="problem">Problems</option><option value="quiet">Not reported or off</option>
+      </select>
+    </div>
+    <p class="mcp-sum" id="mcpSum" aria-live="polite"></p>
+    <ul class="mcp-list" id="mcpList"></ul>
+    <footer class="mcp-foot">
+      <button class="mcp-ic" id="mcpProbe" disabled title="Runs claude mcp list once. It asks no model, but it starts each configured server briefly. Its answer is about this folder, not this session.">Run separate check</button>
+      <span id="mcpProbeNote"></span>
+      <p>States come from this session's own reports. A server that is only in a config file shows as Configured. One that was only used shows as Unknown. Neither is ever shown as Connected. Sign in or reconnect with <b>/mcp</b> in the terminal.</p>
+    </footer>
+  </div>
+</section>
+
+<main class="stage" id="stage">
+  <div class="topdeck">
+    <section class="now" id="nowBanner" data-c="dim" aria-live="polite">
+      <div class="nic" id="nIc">😴</div>
+      <div class="nph"><span id="nPh">Idle</span> <small class="stage" id="nStage" hidden></small> <small class="means" id="nMeans">(Claude is resting and waiting for you to type something)</small></div>
+      <div class="nclock"><span id="nClock">0.0s</span><em id="nClockLabel"></em><small id="nSub">&nbsp;</small></div>
+      <div class="nrow"><b>Waiting for</b><span id="nWait">Your next prompt.</span></div>
+      <div class="nrow"><b>That is doing</b><span id="nDoing">Nothing. Claude is idle.</span></div>
+      <div class="nmeter" id="nMeter" hidden><i></i></div><canvas id="catHunt" class="cathunt" role="img" aria-label="A small cat that hunts one thing for each step Claude takes"></canvas>
+    </section>
+    <div id="meterHost"></div>
+  </div>
+
+  <aside class="rail left" aria-label="What Claude is thinking and doing">
+    <section class="card summary" id="summary" hidden aria-live="polite">
+      <h2>Summary <small class="means">(plain English, written by Claude)</small></h2>
+      <p class="sumwarn" id="sumWarn" hidden></p>
+      <div class="sumtodo" id="sumTodoBox"><b>What you need to do</b><ul id="sumTodo"></ul></div>
+      <div class="sumdid" id="sumDidBox"><b>What Claude did</b><ul id="sumDid"></ul></div>
+      <p class="sumnote" id="sumNote" hidden></p>
+      <p class="sumtail" id="sumTail" hidden></p>
+      <p class="sumfacts" id="sumFacts"></p>
+    </section>
+    <section class="card mind">
+      <h2>Claude, step by step</h2>
+      <p class="mindsrc">THINKING and SAYS are Claude's own words. The dashboard writes the rest from Claude's actions.</p>
+      <div class="mindnow" id="mindNow" hidden><i class="typing" aria-hidden="true"><u></u><u></u><u></u></i><span>Thinking… <span id="mindNowClock">0s</span></span><small>Its summary appears when this stretch finishes.</small></div>
+      <ul class="mindfeed" id="mindFeed" aria-live="polite"><li class="empty">Ask Claude something. Its thinking appears here as each stretch finishes; actions appear as they start.</li></ul>
+    </section>
+    <section class="card grow">
+      <h2>Live log <small class="means">(every step Claude takes, newest first)</small></h2>
+      <div class="feed" id="feed"><div class="empty">Ask Claude to do something in the terminal and every step shows up here as a card.</div></div>
+    </section>
+  </aside>
+
+  <section class="center">
+    <div class="term" id="termBox">
+      <div class="tb"><i></i><i></i><i></i><span>claude</span><span class="sp"></span><span id="termState">connecting…</span></div>
+      <div class="tabbar" id="tabBar" role="tablist" aria-label="Claude sessions"></div>
+      <div id="terminal" role="application" aria-label="Claude Code terminal"></div>
+    </div>
+    <section class="drawer" id="drawer" aria-label="Flow map">
+      <div class="dhead">
+        <h2>Flow map <small class="means">(a picture of who is talking to what)</small></h2>
+        <span class="chip" id="mapState" data-s="idle">Idle</span>
+        <span class="chip">Steps <b id="mapSteps">0</b></span>
+        <span class="chip">Failures <b id="mapFails">0</b></span>
+        <span class="sp"></span>
+        <button class="pill btn" id="mapExpand" type="button" aria-pressed="false">Expand</button>
+        <button class="pill btn" id="mapHide" type="button">Hide</button>
+      </div>
+      <div class="malert" id="mapAlert" hidden role="status">
+        <b id="alertTitle"></b>
+        <span>You could say: <q id="alertNudge"></q></span>
+        <span class="acts"><button class="pill btn" id="alertType" type="button">Type it</button><button class="pill btn" id="alertDismiss" type="button">Dismiss</button></span>
+      </div>
+      <div class="mapstage">
+        <canvas id="reactor" role="img" aria-label="Map: lightning travels between Claude and You, Files, the Terminal, the Web, the model and your project's tools." title="The orb that is working glows and grows. The bubble above You says what Claude is doing."></canvas>
+        <div class="mappop" id="mapPop" hidden aria-live="polite"><b></b><p></p><small></small></div>
+      </div>
+      <div class="mapcap" id="mapCap">Waiting for Claude to do something.</div>
+    </section>
+  </section>
+
+  <aside class="rail right" aria-label="Your usage, files and changes">
+    <section class="card pacecard" id="paceCard" hidden aria-live="polite">
+      <p class="head" id="paceHead"></p>
+      <p id="paceNumbers"></p>
+      <p class="gap" id="paceGap"></p>
+      <p class="target" id="paceTarget"></p>
+      <ul id="paceTips"></ul>
+    </section>
+    <section class="card usage">
+      <h2>Your usage <small class="means">(how much of your plan limit is gone)</small></h2>
+      <div class="usewin" id="use5" hidden><span>5-hour limit</span><small id="use5Reset"></small><b id="use5Main"></b><i><u id="use5Bar"></u></i></div>
+      <p class="usepace" id="usePace" hidden></p>
+      <div class="usewin" id="use7" hidden><span>Weekly limit</span><small id="use7Reset"></small><b id="use7Main"></b><i><u id="use7Bar"></u></i></div>
+      <p class="usefoot" id="useNote">No usage reading yet.</p>
+      <p class="usefoot" id="useFresh"></p>
+      <p class="usefoot">Limits are plan-wide: other sessions count too.</p>
+    </section>
+    <section class="card where">
+      <h2>Where it went <small class="means">(tokens Claude Code recorded for your latest request)</small></h2>
+      <dl id="whereRows"></dl>
+      <div id="whereEarlier" hidden><h3>Earlier requests</h3><ul id="whereList"></ul></div>
+      <button class="pill btn" id="summaryToggle" type="button" aria-pressed="true">Summary card: On</button>
+      <p class="usefoot">The summary card uses extra tokens on each finished reply. Amount not measured. A change applies next time the terminal starts.</p>
+    </section>
+    <section class="card warnctl">
+      <h2>Warnings <small class="means">(free checks: no AI calls)</small></h2>
+      <div class="row"><label for="warnMode">Mode</label><select id="warnMode"><option value="off">Off</option><option value="trial">Silent trial</option><option value="on">On</option></select><label><input type="checkbox" id="pulseToggle" checked> Flashing</label></div>
+      <div class="row"><button class="pill btn" id="trialBtn" type="button">Review trial</button><button class="pill btn" id="missedBtn" type="button">It should have warned me</button></div>
+      <div class="row"><button class="pill btn" id="previewRed" type="button">Preview red screen</button><button class="pill btn" id="previewPace" type="button">Preview pace card</button></div>
+    </section>
+    <section class="card receipt" id="receipt" hidden>
+      <h2>Last turn <small class="means">(what Claude just did and used)</small></h2>
+      <b id="receiptTitle"></b>
+      <ul id="receiptRows"></ul>
+    </section>
+    <section class="card coach">
+      <h2>Coach <small class="means">(what could go better. Free: no AI calls)</small></h2>
+      <ul id="coachTips"></ul>
+    </section>
+    <section class="card">
+      <h2>Files <small class="means">(files Claude touched)</small> <small>blue = reading · gold = changing · green = new</small></h2>
+      <ul class="files" id="files"><li class="empty">Files Claude touches will light up here.</li></ul>
+    </section>
+    <section class="card">
+      <h2>The change <small class="means">(what Claude edited: red out, green in)</small></h2>
+      <pre class="diff" id="diff"><span class="empty">When Claude edits a file you'll see exactly what changed.</span></pre>
+    </section>
+    <section class="card">
+      <h2>Commands <small class="means">(programs Claude ran on your PC)</small></h2>
+      <ul class="cmds" id="cmds"><li class="empty">Commands Claude runs will show up here.</li></ul>
+    </section>
+    <section class="card connections">
+      <h2>Connections <small class="means">(who your PC is talking to, read from Windows)</small></h2>
+      <ul class="conns" id="conns"><li class="empty">No outside connections right now. They appear while Claude talks to the internet.</li></ul>
+      <p class="connsnote" id="connsNote"></p>
+    </section>
+  </aside>
+</main>
+
+<div class="pacestrip" id="paceStrip" hidden role="status"></div>
+<div class="trialpanel" id="trialPanel" hidden role="dialog" aria-label="Silent trial record">
+  <div class="row"><b>Silent trial record</b><span class="sp"></span><button class="pill btn" id="trialClear" type="button">Clear</button><button class="pill btn" id="trialClose" type="button">Close</button></div>
+  <ul id="trialList"></ul>
+</div>
+<div class="redalert" id="redAlert" hidden>
+  <div class="redbox" id="redBox" role="alertdialog" aria-modal="true" aria-labelledby="redHeadline" aria-describedby="redWhy" tabindex="-1">
+    <div class="kicker" id="redKicker"></div>
+    <h2 id="redHeadline"></h2>
+    <p class="why" id="redWhy"></p>
+    <ul class="others" id="redOthers"></ul>
+    <div class="do"><b>DO THIS</b><p id="redAction"></p></div>
+    <p class="note" id="redNote"></p>
+    <div class="acts"><button type="button" id="redFix" data-types="1"></button><button type="button" id="redGo">Keep going anyway</button><button type="button" id="redUnhelpful">This wasn't helpful</button></div>
+  </div>
+</div>
+<script src="/brand.js"></script>
+<script src="/vendor/xterm.js"></script>
+<script src="/vendor/addon-fit.js"></script>
+<script src="/icons.js"></script>
+<script src="/map-model.js"></script>
+<script src="/reactor-model.js"></script>
+<script src="/reactor.js"></script>
+<script src="/map.js"></script>
+<script src="/spark-model.js"></script>
+<script src="/spark.js"></script>
+<script src="/live-model.js"></script>
+<script src="/live.js"></script>
+<script src="/net.js"></script>
+<script src="/mcp-model.js"></script>
+<script src="/mcp.js"></script>
+<script src="/meter-model.js"></script>
+<script src="/meter.js"></script>
+<script src="/cat-model.js"></script>
+<script src="/cat.js"></script>
+<script src="/mind-model.js"></script>
+<script src="/mind.js"></script>
+<script src="/coach-model.js"></script>
+<script src="/coach.js"></script>
+<script src="/where-model.js"></script>
+<script src="/warn-model.js"></script>
+<script src="/warn.js"></script>
+<script src="/where.js"></script>
+<script src="/summary-model.js"></script>
+<script src="/summary.js"></script>
+<script src="/star-model.js"></script>
+<script src="/star.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

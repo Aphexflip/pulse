@@ -1,0 +1,29 @@
+/* The glass finish. No backdrop blur on purpose: behind the panels is only a soft gradient, so blur would cost speed and change almost nothing. */
+body{background:
+  radial-gradient(38% 46% at 12% 18%,rgba(170,24,70,.34),transparent 70%),
+  radial-gradient(34% 44% at 86% 12%,rgba(120,72,210,.50),transparent 70%),
+  radial-gradient(42% 40% at 18% 92%,rgba(90,60,190,.40),transparent 70%),
+  radial-gradient(36% 44% at 74% 88%,rgba(205,140,35,.38),transparent 70%),
+  radial-gradient(30% 38% at 50% 48%,rgba(150,28,80,.34),transparent 70%),
+  #0b0812 !important}
+.card,.drawer:not(.expanded),.now,.meter:not(.expanded){
+  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.035) 40%,rgba(20,12,26,.34)) !important;
+  border:1px solid rgba(255,255,255,.13) !important;border-top-color:rgba(255,255,255,.34) !important;
+  border-radius:16px !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.10) !important}
+.feed .card{border-left:5px solid var(--c) !important;border-radius:11px !important}
+.now{box-shadow:0 0 26px color-mix(in srgb,var(--c) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.14) !important;border-color:color-mix(in srgb,var(--c) 55%,transparent) !important}
+.term{background:rgba(7,9,13,.93) !important;border:1px solid rgba(255,255,255,.15) !important;border-top-color:rgba(255,255,255,.34) !important;border-radius:16px !important;box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 40px rgba(179,18,46,.22) !important}
+.tb{background:rgba(255,255,255,.05) !important;border-bottom-color:rgba(255,255,255,.10) !important}
+.bar{border-bottom-color:rgba(255,255,255,.12) !important}
+.pill,.chip,.m-btn{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18) !important}
+.m-live div,.coach li code{background:rgba(8,6,14,.42) !important;border-color:rgba(255,255,255,.10) !important}
+/* the current item stays the brightest thing */
+.mindfeed li:first-child:not(.empty),.mindnow,.feed .card:first-child,.feed .card[data-state="running"]{
+  background:color-mix(in srgb,var(--c) 24%,rgba(18,12,24,.55)) !important;border:1px solid var(--c) !important;border-left-width:5px !important;
+  box-shadow:0 0 10px var(--c),0 0 28px color-mix(in srgb,var(--c) 55%,transparent) !important}
+/* older items still fade, but stay readable on the lighter glass */
+.mindfeed li:nth-child(2),.feed .card:nth-child(2){opacity:.84}
+.mindfeed li:nth-child(3),.feed .card:nth-child(3){opacity:.74}
+.mindfeed li:nth-child(n+4),.feed .card:nth-child(n+4){opacity:.64}
+.mindfeed li:hover,.feed .card:hover,.feed .card[data-state="running"],.feed .card[data-state="ask"]{opacity:1}

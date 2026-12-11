@@ -1,0 +1,130 @@
+/* The new top row. Both rails run the full height; the banner and needle sit directly over the terminal. */
+.stage{grid-template-areas:"left top right" "left mid right"}
+#meterHost{flex:0 0 clamp(460px,52%,680px)}
+
+/* ---- thinking panel ---- */
+.rail.left{display:flex;flex-direction:column;overflow:hidden}
+.mind{flex:0 0 46%;min-height:150px;overflow:hidden;border-color:#6a4d99;box-shadow:0 0 22px rgba(180,140,255,.16)}
+.rail.left .card.grow{flex:1 1 0;min-height:0}
+.mindsrc{margin:-4px 0 6px;font:500 11px/1.3 var(--f-body);color:var(--dim)}
+.mindfeed{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;overflow:auto;min-height:0}
+.mindfeed li{--c:var(--dim);border-left:3px solid var(--c);padding:1px 0 1px 9px;font-size:13px;overflow-wrap:anywhere;white-space:pre-line;flex:none;opacity:.78}
+.mindfeed li:first-child{opacity:1;font-size:15px}
+/* The reply is already in the terminal: here it gets a few lines (the full text is in the tooltip). */
+.mindfeed li[data-tag="SAYS"] span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mindfeed li b{display:block;font:700 10px var(--f-display);letter-spacing:.12em;color:var(--c)}
+.mindfeed li[data-tag="THINKING"]{--c:var(--violet)}
+.mindfeed li[data-tag="SAYS"]{--c:var(--gold)}
+.mindfeed li[data-tag="DOING"]{--c:var(--blue)}
+.mindfeed li[data-tag="ASKING"]{--c:var(--amber)}
+.mindfeed li[data-tag="YOU"]{--c:var(--green)}
+.mindfeed li.empty{border:0;padding:0;font-size:12px;opacity:1}
+
+/* ---- "this is happening now": a glowing window on the current item; older ones fade down ---- */
+.mindfeed{padding:6px}
+.mindfeed li:nth-child(2){opacity:.72}
+.mindfeed li:nth-child(3){opacity:.58}
+.mindfeed li:nth-child(n+4){opacity:.44}
+.feed .card:nth-child(2){opacity:.72}
+.feed .card:nth-child(3){opacity:.58}
+.feed .card:nth-child(n+4){opacity:.44}
+.mindfeed li:hover,.feed .card:hover{opacity:1}
+.feed{padding:7px}
+.mindfeed li:first-child:not(.empty),.mindnow,.feed .card:first-child,.feed .card[data-state="running"],.feed .card[data-state="ask"]{
+  opacity:1;border:1px solid var(--c);border-left-width:5px;border-radius:8px;
+  background:color-mix(in srgb,var(--c) 15%,var(--panel));
+  box-shadow:0 0 6px var(--c),0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.mindfeed li:first-child:not(.empty){padding:7px 10px}
+.mindnow{--c:var(--violet);flex:none;margin:0 6px;padding:7px 10px;font-size:15px}
+.mindnow b{display:block;font:700 10px var(--f-display);letter-spacing:.12em;color:var(--c)}
+.mindnow small{display:block;font-size:11px;color:var(--dim)}
+/* While the live box is up it is the current thing, so the line under it steps back. */
+.rail.left.pending .mindfeed li:first-child{opacity:.72;border-width:0 0 0 3px;background:none;box-shadow:none;padding:1px 0 1px 9px;font-size:13px;animation:none}
+.rail.left.busy .mindnow,.rail.left.busy .mindfeed li:first-child:not(.empty),.rail.left.busy .feed .card:first-child:not(.pop),.rail.left.busy .feed .card[data-state="running"]:not(.pop){animation:nowglow 1.4s ease-in-out infinite}
+.rail.left.busy.pending .mindfeed li:first-child{animation:none}
+@keyframes nowglow{50%{box-shadow:0 0 12px var(--c),0 0 30px color-mix(in srgb,var(--c) 65%,transparent)}}
+@media (prefers-reduced-motion:reduce){.rail.left.busy .mindnow,.rail.left.busy li,.rail.left.busy .card{animation:none!important}}
+
+/* ---- usage card ---- */
+.usage{gap:4px;flex:none}
+.usewin{display:grid;grid-template-columns:1fr auto;gap:1px 8px;align-items:baseline}
+.usewin span{font:700 10px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.usewin small{font:500 11px var(--f-mono);color:var(--dim);text-align:right}
+.usewin b{grid-column:1/-1;font:700 15px var(--f-mono);color:var(--fg)}
+.usewin i{grid-column:1/-1;height:6px;border-radius:99px;background:#241a1d;overflow:hidden}
+.usewin u{display:block;height:100%;width:0;background:var(--gold);transition:width .5s}
+.usewin[data-high="1"] u{background:#e8435c}
+.usepace{margin:2px 0;font-size:12px;padding-left:8px;border-left:3px solid var(--line)}
+.usepace[data-level="good"]{border-color:var(--green)}
+.usepace[data-level="warn"]{border-color:var(--red);color:var(--red);font-weight:600}
+.usefoot{margin:0;font-size:11px;color:var(--dim)}
+.usefoot:empty{display:none}
+
+/* The right column scrolls, so its cards keep their own height. */
+.rail.right .card{flex:none}
+
+/* A narrower middle column: keep the needle beside the banner by leaving out the 60-second trace (Expand shows it). */
+@media (max-width:1900px) and (min-width:901px){
+  #meterHost{flex:0 0 clamp(320px,40%,420px)}
+  .meter:not(.m-stage):not(.collapsed){grid-template-columns:minmax(0,1fr) 11.5em;grid-template-areas:"head head" "gauge live" "strip strip"}
+  .meter:not(.m-stage) .m-scope,.meter:not(.m-stage) .m-strip{display:none}
+}
+@media (max-width:900px){
+  .stage{grid-template-areas:"top" "mid" "left" "right"}
+  .rail.left{overflow:visible}
+  .mind{flex:none;max-height:50vh}
+}
+
+/* ---- turn receipt, coach tile, alert border ---- */
+.receipt>b{font:700 14px var(--f-display);color:var(--green)}
+.receipt ul,.coach ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:12px}
+.coach{border-color:#6a5522;box-shadow:0 0 18px rgba(217,169,58,.14)}
+.coach li{border-left:3px solid var(--gold);padding-left:8px;margin-bottom:3px}
+.coach li b{display:block;font:700 10px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.coach li.empty{border:0;padding:0}
+body[data-attention]::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;border:4px solid var(--c);box-shadow:inset 0 0 40px var(--c);animation:attn 1s ease-in-out infinite}
+body[data-attention="done"]{--c:#5fbf7a}
+body[data-attention="waiting"]{--c:#ffb020}
+@keyframes attn{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){body[data-attention]::after{animation:none}}
+
+.coach li code{display:block;margin:4px 0;padding:4px 6px;font:11px/1.4 var(--f-mono);color:var(--fg);background:#07090d;border:1px solid var(--line);border-radius:5px;white-space:pre-wrap}
+.coach li button{align-self:flex-start;font-size:11px;padding:1px 10px}
+
+/* ---- the top row never changes height, whatever the banner says, so the terminal never moves ---- */
+@media (min-width:901px){
+  .topdeck{height:150px;overflow:hidden}
+  .topdeck>.now{height:100%;min-height:0;overflow:hidden;align-content:center;grid-template-columns:auto minmax(0,1fr) 128px}
+  .topdeck>.now .nph{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+  .topdeck>.now .nrow{line-height:1.35;-webkit-line-clamp:2}
+  .topdeck>.now .nclock{overflow:hidden}
+  .topdeck>.now .nclock small{max-width:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  #meterHost{min-height:0}
+}
+@media (min-width:901px) and (max-width:1650px){
+  .topdeck{height:132px}
+  .topdeck>.now{grid-template-columns:auto minmax(0,1fr) 110px}
+  .topdeck>.now .nrow{-webkit-line-clamp:2}
+}
+
+/* ---- summary card: the one thing to read when Claude finishes ---- */
+.card.summary{flex:0 1 auto;max-height:62%;min-height:0;overflow:auto;border:2px solid var(--green);box-shadow:0 0 24px rgba(95,191,122,.28)}
+.card.summary[hidden]{display:none}
+.summary h2{color:var(--green)}
+.summary p{margin:0}
+.summary ul{margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.summary>*{flex:none}
+.sumtodo b,.sumdid b{font:700 11px var(--f-display);letter-spacing:.12em;text-transform:uppercase}
+.sumtodo{border:1px solid var(--amber);border-left-width:5px;border-radius:8px;padding:8px 10px;background:color-mix(in srgb,var(--amber) 14%,transparent);font-size:16px;font-weight:600}
+.sumtodo b{color:var(--amber)}
+.sumtodo[data-clear="1"]{border-color:var(--green);background:none;font-size:14px;font-weight:400}
+.sumtodo[data-clear="1"] b{color:var(--green)}
+.sumdid{font-size:14px}
+.sumdid b{color:var(--dim)}
+.sumwarn{color:var(--red);font-weight:700;font-size:14px}
+.sumnote{font-size:14px}
+.sumtail{font-size:12px;color:var(--dim);white-space:pre-line}
+.sumfacts{font:500 11px var(--f-mono);color:var(--dim)}
+/* While the summary is up it gets the room, and the thinking panel gives way. */
+.rail.left .summary:not([hidden])~.mind{flex:1 1 0;min-height:90px}
+@media (max-width:900px){.card.summary{max-height:none}}

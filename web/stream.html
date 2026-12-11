@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-brand-title=" · token activity">Token activity</title>
+<link rel="stylesheet" href="/meter.css">
+<style>
+  html,body{height:100%;margin:0;overflow:hidden}
+  body{background:#08070a;color-scheme:dark;display:flex;padding:.6vmin;box-sizing:border-box}
+  body.clear{background:transparent}
+  #host{flex:1;display:grid;min-width:0;min-height:0}
+  /* Buttons are for the person setting it up, not for viewers: they appear on hover. */
+  .m-stage .m-btn{opacity:0;transition:opacity .2s}
+  .m-stage:hover .m-btn,.m-stage .m-btn:focus-visible{opacity:1}
+</style>
+</head>
+<body>
+<!-- This page shows the instrument and nothing else. The server sends it numbers and fixed words only. -->
+<main id="host"></main>
+<script src="/brand.js"></script>
+<script src="/meter-model.js"></script>
+<script src="/meter.js"></script>
+<script src="/stream-model.js"></script>
+<script src="/stream.js"></script>
+</body>
+</html>

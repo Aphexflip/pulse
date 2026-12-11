@@ -1,0 +1,58 @@
+{
+  "name": "pulse",
+  "version": "0.3.0",
+  "description": "A dashboard for Claude Code: the real terminal in the middle, and windows around it that show, in plain English, what it is doing.",
+  "keywords": [
+    "claude-code",
+    "dashboard",
+    "terminal",
+    "developer-tools"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": "Aphexflip",
+  "private": true,
+  "homepage": "https://github.com/Aphexflip/pulse#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aphexflip/pulse.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Aphexflip/pulse/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin/",
+    "server/",
+    "core/",
+    "hooks/",
+    "web/",
+    "demo/sample-session.jsonl",
+    "README.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "pulse": "bin/pulse.mjs",
+    "claude-glass": "bin/claude-glass.mjs"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "setup": "node bin/setup.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "test:browser": "node --test --test-concurrency=1 \"test-browser/*.browser.mjs\""
+  },
+  "dependencies": {
+    "@lydell/node-pty": "^1.2.0-beta.18",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/headless": "^6.0.0",
+    "@xterm/xterm": "^6.0.0",
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

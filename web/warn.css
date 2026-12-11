@@ -1,0 +1,33 @@
+/* The red warning screen, the pace card and the warning controls. The pulse is once a second. */
+.redalert{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle,rgba(58,5,16,.94),rgba(10,1,6,.97) 75%);animation:warn-veil 1s ease-in-out infinite}
+.redalert[hidden],.trialpanel[hidden],.pacestrip[hidden],.pacecard[hidden]{display:none}
+.redbox{width:min(860px,100%);border:6px solid #ff2038;border-radius:24px;background:#190409;text-align:center;padding:22px 32px;box-shadow:0 0 40px #ff2038;animation:warn-glow 1s ease-in-out infinite}
+.redbox .kicker{font-weight:900;letter-spacing:.25em;color:#ff6b78;font-size:14px}
+.redbox h2{font:900 clamp(34px,6vw,68px)/1.05 var(--f-display);margin:6px 0 10px;color:#fff}
+.redbox .why{font-size:20px;margin:0 auto 14px;max-width:660px}
+.redbox .others{list-style:none;margin:0 0 12px;padding:0;color:#ffc9ce}
+.redbox .do{background:#fff;color:#14040a;border-radius:16px;padding:12px 16px;text-align:left}
+.redbox .do b{color:#c40a22;font-size:14px;letter-spacing:.15em}.redbox .do p{margin:4px 0 0;font-size:20px;font-weight:700}
+.redbox .note{color:#e8c4c9;font-size:14px;margin:12px 0 0}
+.redbox .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.redbox button{font:700 14px var(--f-body);border-radius:12px;border:1px solid #ffffff66;background:transparent;color:#f4dde0;padding:10px 16px;cursor:pointer}
+.redbox button:disabled{opacity:.45;cursor:default}
+.redbox button:focus-visible{outline:3px solid #ffd24d;outline-offset:2px}
+.redbox #redFix{background:#35d07f;border-color:#35d07f;color:#04150b;font-size:19px;padding:12px 26px}
+.pacestrip{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:60;background:#c40a22;color:#fff;font:900 16px var(--f-display);border-radius:10px;padding:8px 22px;box-shadow:0 0 30px #ff2038;animation:warn-glow 1s ease-in-out infinite;pointer-events:none;white-space:nowrap}
+.card.pacecard{border:2px solid #ffb020 !important;background:#1d1408 !important}
+.card.pacecard[data-level="urgent"]{border-color:#ff2a44 !important;background:#22060c !important;animation:warn-glow 1s ease-in-out infinite}
+.pacecard .head{font:900 19px/1.15 var(--f-display);color:#ffc14d;margin:0 0 6px}.pacecard[data-level="urgent"] .head{color:#ff5368}
+.pacecard p{margin:4px 0;font-size:13px}.pacecard .gap{font-weight:700;font-size:14px}
+.pacecard .target{background:#fff;color:#14040a;border-radius:10px;padding:8px 10px;font-weight:700;font-size:15px}
+.pacecard ul{margin:6px 0 0;padding-left:18px;font-size:13px}.pacecard li{margin-bottom:8px}
+.pacecard small{display:block;color:var(--dim)}
+.warnctl .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;font-size:13px}
+.warnctl select{background:#140d1c;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font:inherit}
+.trialpanel{position:fixed;inset:8% 15%;z-index:150;display:flex;flex-direction:column;gap:10px;background:#0f0a15;border:1px solid #ffffff40;border-radius:16px;padding:16px 20px;box-shadow:0 0 0 100vmax rgba(0,0,0,.65)}
+.trialpanel ul{flex:1;overflow:auto;margin:0;padding:0;list-style:none;font:400 13px/1.9 var(--f-mono)}
+.trialpanel .row{display:flex;gap:8px;align-items:center}
+@keyframes warn-glow{0%,100%{box-shadow:0 0 16px #ff2038}50%{box-shadow:0 0 70px 12px #ff2038}}
+@keyframes warn-veil{0%,100%{box-shadow:inset 0 0 40px #ff103055}50%{box-shadow:inset 0 0 150px 44px #ff1030}}
+body.nopulse .redalert,body.nopulse .redbox,body.nopulse .pacestrip,body.nopulse .pacecard{animation:none !important}
+@media (prefers-reduced-motion:reduce){.redalert,.redbox,.pacestrip,.card.pacecard{animation:none !important}}

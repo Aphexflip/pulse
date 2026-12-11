@@ -1,0 +1,12 @@
+[
+  { "id": "node", "label": "Node.js", "files": ["package.json"] },
+  { "id": "python", "label": "Python", "files": ["requirements.txt", "pyproject.toml", "Pipfile"] },
+  { "id": "rust", "label": "Rust", "files": ["Cargo.toml"] },
+  { "id": "go", "label": "Go", "files": ["go.mod"] },
+  { "id": "cloudflare", "label": "Cloudflare", "files": ["wrangler.jsonc", "wrangler.json", "wrangler.toml"] },
+  { "id": "database", "label": "Database", "files": ["*.sql", "schema.prisma", "drizzle.config.ts"], "dirs": ["migrations"] },
+  { "id": "docker", "label": "Docker", "files": ["Dockerfile", "docker-compose.yml", "docker-compose.yaml"] },
+  { "id": "github-actions", "label": "GitHub Actions", "dirs": ["workflows"] },
+  { "id": "vite", "label": "Vite", "files": ["vite.config.js", "vite.config.ts", "vite.config.mjs"] },
+  { "id": "nextjs", "label": "Next.js", "files": ["next.config.js", "next.config.mjs", "next.config.ts"] }
+]

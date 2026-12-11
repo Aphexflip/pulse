@@ -1,0 +1,136 @@
+/* The token instrument: dark steel, lit markings, one accent colour per state (--s). No blur filters or
+   backdrop effects: they are costly in OBS's browser. Sizes are in em, so one font-size scales the whole thing. */
+.meter{
+  --s:#6f6b6a;--m-line:#3a2229;--m-gold:#d9a93a;--m-fg:#f1e8e2;--m-dim:#a89a96;
+  --m-mono:"JetBrains Mono","Cascadia Mono",Consolas,monospace;--m-display:"Space Grotesk",system-ui,sans-serif;
+  display:flex;flex-direction:column;gap:.6em;padding:.7em .8em;min-width:0;color:var(--m-fg);font:13px/1.35 var(--m-display);
+  background:linear-gradient(#1a1216,#0b090b);border:1px solid #5a3a2a;border-radius:10px;
+  box-shadow:inset 0 0 0 1px #000,inset 0 1px 0 rgba(255,226,154,.16),0 0 22px rgba(217,169,58,.14);
+}
+.meter [hidden]{display:none!important}
+.m-head{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;min-width:0}
+.m-lamp{width:.85em;height:.85em;border-radius:50%;background:var(--s);box-shadow:0 0 .6em .1em var(--s);flex:none}
+.m-state{font:700 1em var(--m-display);letter-spacing:.09em;color:var(--s);white-space:nowrap}
+.meter[data-state="input"] .m-lamp,.meter[data-state="input"] .m-state{animation:m-blink 1s steps(2,start) infinite}
+@keyframes m-blink{50%{opacity:.35}}
+.meter[data-state="unavailable"] .m-lamp{box-shadow:none;background:repeating-linear-gradient(45deg,#6f6b6a 0 2px,#26211f 2px 4px)}
+.m-sp{flex:1}
+.m-btn{font:600 .78em var(--m-display);color:var(--m-dim);background:transparent;border:1px solid var(--m-line);border-radius:99px;padding:.1em .75em;cursor:pointer;text-decoration:none;white-space:nowrap}
+.m-btn:hover,.m-btn[aria-pressed="true"]{color:#0b090b;background:var(--m-gold);border-color:var(--m-gold)}
+.m-btn:focus-visible{outline:2px solid var(--m-gold);outline-offset:2px}
+.m-chip{font:700 .7em var(--m-display);letter-spacing:.1em;border:1px solid currentColor;border-radius:4px;padding:0 .4em;white-space:nowrap}
+.m-replay{color:#b48cff}.m-ok{color:#9fe8b4}
+.m-mini{display:none;font:600 .9em var(--m-mono)}
+
+/* Canvases are taken out of the layout flow: their pixel size must never push their own box bigger. */
+.m-gauge{position:relative;min-height:0;min-width:0;container-type:size}
+.m-gauge canvas,.m-trace canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.m-trace{position:relative;flex:1;min-height:0;border:1px solid #1f3a2a;border-radius:6px;background:#050b08;overflow:hidden}
+.m-readout{position:absolute;left:0;right:0;text-align:center;pointer-events:none;line-height:1}
+.m-rate{display:block;font:700 13cqh var(--m-mono);color:#fff4d6;text-shadow:0 0 .5em rgba(255,209,102,.55);font-variant-numeric:tabular-nums}
+.m-unit{display:block;font:600 clamp(8px,3.8cqh,15px) var(--m-display);letter-spacing:.08em;text-transform:uppercase;color:var(--m-dim)}
+.meter[data-signal="none"] .m-rate{color:#7d7270;text-shadow:none}
+.m-stamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:72%;text-align:center;border:1px dashed #7d7270;border-radius:6px;background:rgba(11,9,11,.9);padding:.3em .5em}
+.m-stamp b{display:block;font:700 8cqh var(--m-display);letter-spacing:.14em;color:#cfc4c0}
+.m-stamp span{display:block;font:500 clamp(8px,4.8cqh,15px) var(--m-display);color:var(--m-dim)}
+
+.m-live{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;margin:0}
+.m-live div{border:1px solid var(--m-line);border-radius:6px;padding:.25em .4em;background:rgba(0,0,0,.35);text-align:center;min-width:0}
+.m-live dt{font:600 .66em var(--m-display);letter-spacing:.08em;text-transform:uppercase;color:var(--m-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-live dd{margin:0;font:700 1.35em var(--m-mono);color:#ffe29a;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.m-scope{display:flex;flex-direction:column;gap:.15em;min-height:0}
+.m-cap{display:flex;justify-content:space-between;gap:.4em;font:500 .68em var(--m-mono);color:var(--m-dim);white-space:pre;overflow:hidden}
+.m-scope{position:relative;padding-right:46px}
+.m-battery{position:absolute;top:0;right:0;bottom:0;width:40px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.m-battery[hidden]{display:none}
+.m-battery i{position:relative;flex:1;width:22px;margin-top:4px;border:2px solid var(--m-line);border-radius:5px;background:#050b08}
+.m-battery i::before{content:"";position:absolute;left:5px;right:5px;top:-6px;height:4px;border-radius:2px 2px 0 0;background:var(--m-line)}
+.m-battery u{position:absolute;left:2px;right:2px;bottom:2px;max-height:calc(100% - 4px);border-radius:2px;background:var(--m-gold);transition:height .6s}
+.m-battery b{font:600 .66em var(--m-mono);color:var(--m-dim);line-height:1.2}
+.m-battery[data-full="1"] i{border-color:#e8435c;box-shadow:0 0 10px rgba(232,67,92,.6)}
+.m-battery[data-full="1"] u{background:#e8435c}
+.m-battery[data-full="1"] b{color:#ff8a9c}
+
+.m-exact table{width:100%;border-collapse:collapse;table-layout:fixed}
+.m-exact th{font:600 .68em var(--m-display);letter-spacing:.06em;text-transform:uppercase;color:var(--m-dim);text-align:right;padding:.1em 0}
+.m-exact tr th:first-child{text-align:left;width:27%;white-space:nowrap}
+.m-exact td{font:600 .92em var(--m-mono);text-align:right;padding:.15em 0;border-top:1px solid var(--m-line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m-exact tr:not(:first-child) th{border-top:1px solid var(--m-line);font-size:.68em}
+.m-note{margin:.2em 0 0;font:500 .72em var(--m-display);color:var(--m-dim)}
+.m-note:empty{display:none}
+
+.m-plan{display:flex;flex-direction:column;gap:.2em}
+.m-bar{display:grid;grid-template-columns:8.4em 1fr 3em;gap:0 .5em;align-items:center}
+.m-bar span{font:600 .68em var(--m-display);letter-spacing:.06em;text-transform:uppercase;color:var(--m-dim);white-space:nowrap}
+.m-bar i{height:.5em;border-radius:99px;background:#241a1d;overflow:hidden}
+.m-bar u{display:block;height:100%;width:0;background:var(--m-gold);transition:width .5s}
+.m-bar[data-high="1"] u{background:#e8435c}
+.m-bar[data-empty="1"] i{background:repeating-linear-gradient(45deg,#2c2426 0 3px,#161113 3px 6px)}
+.m-bar b{font:600 .82em var(--m-mono);text-align:right}
+.m-bar small{grid-column:2/4;font:500 .64em var(--m-mono);color:var(--m-dim);line-height:1}
+.m-bar small:empty{display:none}
+
+/* ---- the small bar in the dock's top row ---- */
+.meter:not(.m-stage):not(.collapsed){
+  display:grid;gap:.35em .6em;padding:.45em .65em;
+  grid-template-columns:clamp(150px,30%,215px) minmax(0,1fr) 13em;
+  grid-template-rows:auto 104px auto;
+  grid-template-areas:"head head head" "gauge scope live" "strip strip strip";
+}
+.meter:not(.m-stage) .m-head{grid-area:head}
+.meter:not(.m-stage) .m-gauge{grid-area:gauge}
+.meter:not(.m-stage) .m-readout,.meter:not(.m-stage) .m-cap,.meter:not(.m-stage) .m-exact,.meter:not(.m-stage) .m-plan{display:none}
+.meter:not(.m-stage) .m-stamp{top:58%;width:78%;padding:.1em .3em}
+.meter:not(.m-stage) .m-stamp b{font-size:.78em;letter-spacing:.08em}
+.meter:not(.m-stage) .m-stamp span{display:none}
+.meter:not(.m-stage) .m-scope{grid-area:scope}
+.meter:not(.m-stage) .m-live{grid-area:live;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.3em}
+.meter:not(.m-stage) .m-live div{display:flex;flex-direction:column;justify-content:center}
+.meter:not(.m-stage) .m-live .m-nowfig dd{color:#fff4d6;font-size:1.6em}
+.m-strip{grid-area:strip;display:flex;justify-content:space-between;gap:.2em 1em;flex-wrap:wrap;font:600 .7em var(--m-mono);color:var(--m-dim);white-space:pre-wrap;border-top:1px solid var(--m-line);padding-top:.3em}
+.meter.m-stage .m-strip,.meter.m-stage .m-nowfig{display:none}
+.meter:not(.m-stage) .m-long{display:none}
+.meter:not(.m-stage):not(.collapsed){grid-template-rows:auto minmax(92px,1fr) auto}
+/* A laptop: give the banner its room back. */
+@media (max-width:1650px){
+  .meter:not(.m-stage):not(.collapsed){font-size:12px;grid-template-columns:130px minmax(60px,1fr) 11.5em}
+  .meter:not(.m-stage) .m-strip{font-size:.66em}
+}
+@media (max-height:860px){
+  .meter:not(.m-stage):not(.collapsed){grid-template-rows:auto minmax(76px,1fr) auto;gap:.25em .6em;padding:.35em .6em}
+  .meter:not(.m-stage) .m-strip{display:none}
+}
+
+/* ---- folded: one line ---- */
+.meter.collapsed>:not(.m-head){display:none}
+.meter.collapsed .m-mini{display:inline}
+
+/* ---- big layout: the expanded dock view and the stream view ---- */
+.meter.m-stage{
+  font-size:min(1.45vw,2.4vh);display:grid;gap:.8em 1.2em;padding:1em 1.2em;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr) minmax(0,1.05fr) auto;
+  grid-template-areas:"head head" "gauge live" "gauge exact" "scope scope" "plan plan";
+}
+.meter.m-stage .m-head{grid-area:head;font-size:1.35em}
+.meter.m-stage .m-gauge{grid-area:gauge;height:calc(100% - 1.4em)}
+.meter.m-stage .m-live{grid-area:live}
+.meter.m-stage .m-live dd{font-size:2.3em}
+.meter.m-stage .m-live dt{white-space:normal}
+.meter.m-stage .m-exact{grid-area:exact;align-self:center}
+.meter.m-stage .m-scope{grid-area:scope}
+.meter.m-stage .m-plan{grid-area:plan;display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:.3em 1.6em;align-items:start}
+.meter.m-stage .m-plan .m-note{grid-column:1/-1}
+.meter.expanded{position:fixed;inset:10px;z-index:60;box-shadow:0 0 0 100vmax rgba(0,0,0,.82)}
+
+/* Compact stream layout (?compact=1): gauge, three figures and the trace, as large as they can be. */
+.meter.m-stage.m-compact{font-size:min(2vw,3.4vh);grid-template-rows:auto minmax(0,1.5fr) auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "gauge" "live" "scope"}
+.meter.m-stage.m-compact .m-exact,.meter.m-stage.m-compact .m-plan,.meter.m-stage.m-compact .m-cap{display:none}
+
+/* Tall windows stack. */
+@media (max-aspect-ratio:1/1){
+  .meter.m-stage:not(.m-compact){font-size:min(2.9vw,1.7vh);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.3fr) auto auto minmax(0,1fr) auto;grid-template-areas:"head" "gauge" "live" "exact" "scope" "plan"}
+}
+
+@media (prefers-reduced-motion:reduce){.meter *{animation:none!important;transition:none!important}}
