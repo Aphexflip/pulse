@@ -585,7 +585,8 @@ export function createDock(opts = {}) {
         // Only on the owner's click, one at a time, never while replaying. It asks no model; see server/mcp.mjs.
         if (!viewers.has(ws) || mcpProbing || opts.replay) return;
         mcpProbing = true; sendMcp();
-        const cli = isClaude(command || '') ? command : resolveExe('claude');
+        // A test passes its own runner in place of the real CLI, so it must not depend on claude being installed.
+        const cli = isClaude(command || '') ? command : opts.mcpProbeRun ? 'claude' : resolveExe('claude');
         try { mcpProbe = cli ? await runProbe({ command: cli, cwd, ...(opts.mcpProbeRun ? { run: opts.mcpProbeRun } : {}) }) : { at: Date.now(), ok: false, servers: [], problem: 'missing-cli' }; }
         catch { mcpProbe = { at: Date.now(), ok: false, servers: [], problem: 'failed' }; }
         mcpProbing = false; note('mcp-probe', mcpProbe.ok ? `servers=${mcpProbe.servers.length}` : mcpProbe.problem); sendMcp();
